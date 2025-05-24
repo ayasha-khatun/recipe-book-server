@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -26,12 +26,85 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
+
+
+    const recipesCollection = client.db('recipeDB').collection('recipes')
+    const usersCollection = client.db('recipeDB').collection('users');
+
+     app.get('/recipes-top', async (req, res) => {
+      const result = await recipesCollection.find().sort({ likes: -1 })
+      .limit(6).toArray();
+      res.send(result);
+    })
+
+     app.get('/recipes', async (req, res) => {
+      const result = await recipesCollection.find().toArray();
+      // console.log(result);
+
+      res.send(result);
+    })
+     app.get('/recipes/:id', async (req, res) => {
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id) } 
+      const result = await recipesCollection.findOne(query);
+      res.send(result);
+    })
+
+
+    app.get('/recipes/user', async (req, res) => {
+  const email = req.query.email;
+  if (!email) return res.status(400).send({ error: 'Email query is required' });
+
+  const result = await recipesCollection.find({ userEmail: email }).toArray();
+  res.send(result);
+});
+
+
+
+     // POST Recipe
+    app.post('/recipes', async (req, res) => {
+      const newRecipe = req.body;
+      const result = await recipesCollection.insertOne(newRecipe);
+      res.send(result);
+    })
+
+    //user related api
+
+
+    app.get('/users', async (req, res) =>{
+      const result = await usersCollection.find().toArray();
+      res.send(result);
+    })
+
+    app.post('/users', async(req, res) =>{
+      const userProfile = req.body;
+      const result = await usersCollection.insertOne(userProfile);
+      res.send(result)
+    })
+
+    app.patch('/users', async(req, res) =>{
+      const {email, name} = req.body;
+      const filter = {email: email}
+      const updatedDocs = {
+        $set: {
+          ...(name && {name}),
+        }
+      }
+      const result = await usersCollection.updateOne(filter, updatedDocs);
+      res.send(result);
+    })
+
+     
+
+
+
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
-    await client.close();
+    // await client.close();
   }
 }
 run().catch(console.dir);
