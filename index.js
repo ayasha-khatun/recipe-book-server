@@ -25,7 +25,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
 
 
     const recipesCollection = client.db('recipeDB').collection('recipes')
@@ -51,13 +51,19 @@ async function run() {
     })
 
 
-    app.get('/recipes/user', async (req, res) => {
-  const email = req.query.email;
-  if (!email) return res.status(400).send({ error: 'Email query is required' });
+   app.get('/recipes/user', async (req, res) => {
+      const email = req.query.email;
+      if (!email) return res.status(400).send({ error: 'Email is required' });
 
-  const result = await recipesCollection.find({ userEmail: email }).toArray();
-  res.send(result);
-});
+      const result = await recipesCollection.find({ email }).toArray();
+      res.send(result);
+    });
+
+
+
+
+
+
 
 
 
@@ -68,10 +74,33 @@ async function run() {
       res.send(result);
     })
 
+
+     app.delete('/recipes/:id', async (req, res) => {
+      const id = req.params.id;
+      query = { _id: new ObjectId(id) }
+      const result = await recipesCollection.deleteOne(query);
+      res.send(result);
+    });
+
+
+     // 🔹 Update a recipe (PATCH)
+    app.patch('/recipes/:id', async (req, res) => {
+      const id = req.params.id;
+      const updateData = req.body;
+
+      const result = await recipesCollection.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updateData }
+      );
+      res.send(result);
+    });
+
+
     //user related api
 
 
-    app.get('/users', async (req, res) =>{
+    app.get('/users', async (req, res) =>{git add .
+      
       const result = await usersCollection.find().toArray();
       res.send(result);
     })
@@ -100,7 +129,7 @@ async function run() {
 
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
