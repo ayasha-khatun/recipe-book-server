@@ -99,8 +99,8 @@ async function run() {
     //user related api
 
 
-    app.get('/users', async (req, res) =>{git add .
-      
+    app.get('/users', async (req, res) =>{
+
       const result = await usersCollection.find().toArray();
       res.send(result);
     })
