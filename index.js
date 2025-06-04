@@ -38,6 +38,8 @@ async function run() {
     })
 
      app.get('/recipes', async (req, res) => {
+      const cuisine = req.query.cuisine;
+      const query = cuisine ? { cuisineType: cuisine } : {};
       const result = await recipesCollection.find().toArray();
       // console.log(result);
 
@@ -51,15 +53,26 @@ async function run() {
     })
 
 
-   app.get('/recipes/user', async (req, res) => {
+   app.get('/my-recipes', async (req, res) => {
       const email = req.query.email;
-      if (!email) return res.status(400).send({ error: 'Email is required' });
-
-      const result = await recipesCollection.find({ email }).toArray();
+      if ( !email ) {
+        return res.status(400).send({ error: 'Email is required' });
+      }
+      const query = { email: email };
+      const result = await recipesCollection.find(query).toArray();
       res.send(result);
     });
 
 
+
+    app.patch('/recipes/:id/like', async (req, res) => {
+      const id = req.params.id;
+      const result = await recipesCollection.updateOne(
+        { _id: new ObjectId(id) },
+        { $inc: { likes: 1 } }
+      );
+      res.send(result);
+    });
 
 
 
@@ -70,8 +83,10 @@ async function run() {
      // POST Recipe
     app.post('/recipes', async (req, res) => {
       const newRecipe = req.body;
+      newRecipe.likes = 0;
       const result = await recipesCollection.insertOne(newRecipe);
       res.send(result);
+
     })
 
 
