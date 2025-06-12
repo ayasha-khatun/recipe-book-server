@@ -31,11 +31,20 @@ async function run() {
     const recipesCollection = client.db('recipeDB').collection('recipes')
     const usersCollection = client.db('recipeDB').collection('users');
 
-     app.get('/recipes-top', async (req, res) => {
-      const result = await recipesCollection.find().sort({ likes: -1 })
-      .limit(6).toArray();
-      res.send(result);
-    })
+     // In your server.js
+app.get('/recipes-top', async (req, res) => {
+  try {
+    const result = await recipesCollection.find()
+      .sort({ likes: -1 })
+      .limit(6)
+      .toArray();
+    res.send(result);
+  } catch (err) {
+    console.error("Error fetching top recipes:", err);
+    res.status(500).send({ error: "Failed to fetch top recipes" });
+  }
+});
+
 
      app.get('/recipes', async (req, res) => {
       const cuisine = req.query.cuisine;
@@ -50,7 +59,10 @@ async function run() {
       const query = {_id: new ObjectId(id) } 
       const result = await recipesCollection.findOne(query);
       res.send(result);
-    })
+    });
+
+   
+
 
 
    app.get('/my-recipes', async (req, res) => {
